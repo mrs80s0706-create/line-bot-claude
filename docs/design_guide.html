@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINE Bot 設計ガイド（面談準備用）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: #f0f2f5;
+    color: #1a1a2e;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  /* ── ヘッダー ── */
+  header {
+    background: linear-gradient(135deg, #1a237e 0%, #283593 60%, #3949ab 100%);
+    color: #fff;
+    padding: 40px 48px 36px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  header .label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-bottom: 8px;
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.35;
+  }
+  header p.subtitle {
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  /* ── 本文 ── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 64px;
+  }
+
+  /* ── セクションタイトル ── */
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1a237e;
+    border-left: 4px solid #3949ab;
+    padding-left: 12px;
+    margin-bottom: 24px;
+  }
+
+  /* ── 図0：全体フロー ── */
+  .flow-section {
+    background: #fff;
+    border-radius: 12px;
+    padding: 32px 20px 28px;
+    margin-bottom: 40px;
+    box-shadow: 0 2px 14px rgba(0,0,0,.08);
+  }
+
+  /* ── 論点カード ── */
+  .point-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 28px 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 2px 14px rgba(0,0,0,.08);
+    border-left: 5px solid #3949ab;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .point-card.warn  { border-left-color: #e65100; }
+  .point-card.tip   { border-left-color: #00695c; }
+  .point-card.model { border-left-color: #6a1b9a; }
+
+  .point-id {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .point-card .point-id           { background: #e8eaf6; color: #1a237e; }
+  .point-card.warn  .point-id     { background: #fbe9e7; color: #bf360c; }
+  .point-card.tip   .point-id     { background: #e0f2f1; color: #004d40; }
+  .point-card.model .point-id     { background: #f3e5f5; color: #4a148c; }
+
+  .point-card h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #1a1a2e;
+  }
+
+  /* ── 本文 ── */
+  .point-body {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 16px;
+  }
+  .point-body p { margin-bottom: 10px; }
+  .point-body p:last-child { margin-bottom: 0; }
+
+  /* ── 深掘りボックス ── */
+  .deep-dive {
+    background: #fffde7;
+    border: 1px solid #ffe082;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 16px;
+  }
+  .deep-dive .deep-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #f57f17;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .deep-dive ul { padding-left: 1.4em; }
+  .deep-dive li { margin-bottom: 4px; }
+
+  /* ── コードスニペット（雰囲気用） ── */
+  .code-block {
+    background: #1e2235;
+    color: #cdd3e0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'Noto Sans Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    overflow-x: auto;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .code-block .kw  { color: #82aaff; }
+  .code-block .fn  { color: #c3e88d; }
+  .code-block .cm  { color: #546e7a; font-style: italic; }
+  .code-block .st  { color: #f78c6c; }
+  .code-block .nm  { color: #ffcb6b; }
+
+  /* ── 面談での言い方 ── */
+  .interview-box {
+    background: #e8f5e9;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    color: #2e5e30;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .interview-box .interview-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1b5e20;
+    letter-spacing: 0.1em;
+    display: block;
+    margin-bottom: 8px;
+  }
+  .interview-q {
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #1b5e20;
+  }
+  .interview-a {
+    line-height: 1.7;
+  }
+
+  /* ── 印刷 ── */
+  @media print {
+    body { background: #fff; }
+    header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .point-card { break-inside: avoid; }
+    .flow-section { break-inside: avoid; }
+    .code-block { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #999;
+    padding: 24px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">Design Guide — 自習・面談準備用</div>
+  <h1>LINE Bot 設計ガイド</h1>
+  <p class="subtitle">各論点の設計意図と「面談での言い方」　／　2026年6月</p>
+</header>
+
+<main>
+
+  <!-- ── 図0：全体フロー ── -->
+  <section class="flow-section">
+    <div class="section-title">全体フロー（論点マップ）</div>
+    <svg viewBox="0 0 820 560" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:820px;display:block;margin:0 auto;">
+      <defs>
+        <marker id="a0"  markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 Z" fill="#555"/></marker>
+        <marker id="aok" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 Z" fill="#2e7d32"/></marker>
+        <marker id="ang" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 Z" fill="#c62828"/></marker>
+        <!-- 論点バッジ色 -->
+      </defs>
+
+      <!-- ── ステップ boxes ── -->
+
+      <!-- 1: 送信 -->
+      <rect x="300" y="10" width="220" height="48" rx="8" fill="#e8eaf6" stroke="#3949ab" stroke-width="1.5"/>
+      <text x="410" y="30" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">利用者がメッセージを送信</text>
+      <text x="410" y="48" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">LINE アプリ</text>
+
+      <!-- 矢印 -->
+      <line x1="410" y1="60" x2="410" y2="84" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+
+      <!-- 2: Webhook受信（論点01） -->
+      <rect x="290" y="86" width="240" height="52" rx="8" fill="#e3f2fd" stroke="#1565c0" stroke-width="1.5"/>
+      <text x="410" y="107" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">Webhook 受信（Flask）</text>
+      <text x="410" y="126" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">LINE がサーバーへ POST</text>
+      <!-- 論点バッジ -->
+      <rect x="536" y="98" width="72" height="22" rx="11" fill="#1565c0" stroke="none"/>
+      <text x="572" y="113" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" font-weight="700" fill="#fff">→ 論点01</text>
+
+      <!-- 矢印 -->
+      <line x1="410" y1="140" x2="410" y2="164" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+
+      <!-- 3: 署名検証（論点02） -->
+      <rect x="275" y="166" width="270" height="60" rx="8" fill="#fff9c4" stroke="#f9a825" stroke-width="1.5"/>
+      <text x="410" y="188" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">① 署名検証</text>
+      <text x="410" y="206" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">HMAC-SHA256 でなりすまし確認</text>
+      <text x="410" y="220" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">不正 → 400 拒否</text>
+      <!-- 論点バッジ -->
+      <rect x="550" y="182" width="72" height="22" rx="11" fill="#f9a825" stroke="none"/>
+      <text x="586" y="197" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" font-weight="700" fill="#fff">→ 論点02</text>
+
+      <!-- 不正→400（右） -->
+      <line x1="548" y1="218" x2="620" y2="218" stroke="#c62828" stroke-width="1.5" marker-end="url(#ang)"/>
+      <rect x="622" y="204" width="80" height="28" rx="6" fill="#ffebee" stroke="#e57373" stroke-width="1.5"/>
+      <text x="662" y="222" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" font-weight="700" fill="#c62828">400 拒否</text>
+
+      <!-- 矢印（正規） -->
+      <line x1="410" y1="228" x2="410" y2="252" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+      <text x="368" y="244" font-family="'Noto Sans JP',sans-serif" font-size="10" fill="#2e7d32">正規</text>
+
+      <!-- 4: 履歴追加しAIへ（論点03） -->
+      <rect x="285" y="254" width="250" height="52" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="1.5"/>
+      <text x="410" y="275" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">② 履歴追加して AI へ送信</text>
+      <text x="410" y="294" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">history に user メッセージを append</text>
+      <!-- 論点バッジ -->
+      <rect x="541" y="266" width="72" height="22" rx="11" fill="#7b1fa2" stroke="none"/>
+      <text x="577" y="281" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" font-weight="700" fill="#fff">→ 論点03</text>
+
+      <!-- 矢印 -->
+      <line x1="410" y1="308" x2="410" y2="332" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+
+      <!-- 5: Claude Haiku（論点04） -->
+      <rect x="285" y="334" width="250" height="52" rx="8" fill="#fce4ec" stroke="#ad1457" stroke-width="1.5"/>
+      <text x="410" y="356" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">③ Claude (Haiku) 生成</text>
+      <text x="410" y="374" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">messages API に history を渡して呼び出し</text>
+      <!-- 論点バッジ -->
+      <rect x="541" y="346" width="72" height="22" rx="11" fill="#ad1457" stroke="none"/>
+      <text x="577" y="361" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" font-weight="700" fill="#fff">→ 論点04</text>
+
+      <!-- 矢印（分岐） -->
+      <line x1="410" y1="388" x2="410" y2="412" stroke="#555" stroke-width="1.5" marker-end="url(#a0)"/>
+
+      <!-- 分岐ノード -->
+      <polygon points="410,414 370,438 410,462 450,438" fill="#fff" stroke="#888" stroke-width="1.5"/>
+      <text x="410" y="442" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">成否?</text>
+
+      <!-- 成功→左 -->
+      <line x1="370" y1="438" x2="230" y2="438" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#aok)"/>
+      <rect x="100" y="418" width="130" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+      <text x="165" y="434" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="12" font-weight="700" fill="#1a1a2e">assistant 履歴追加</text>
+      <text x="165" y="450" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="10" fill="#2e7d32">history.append()</text>
+
+      <!-- 失敗→右 -->
+      <line x1="450" y1="438" x2="572" y2="438" stroke="#c62828" stroke-width="1.5" marker-end="url(#ang)"/>
+      <rect x="574" y="418" width="150" height="40" rx="6" fill="#ffebee" stroke="#e57373" stroke-width="1.5"/>
+      <text x="649" y="434" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="12" font-weight="700" fill="#c62828">history.pop() 巻き戻し</text>
+      <text x="649" y="450" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="10" fill="#e57373">＋フォールバック返信</text>
+
+      <!-- 矢印↓（成功側） -->
+      <line x1="165" y1="460" x2="165" y2="500" stroke="#2e7d32" stroke-width="1.2" marker-end="url(#aok)"/>
+      <!-- 矢印↓（失敗側） -->
+      <line x1="649" y1="460" x2="649" y2="500" stroke="#c62828" stroke-width="1.2" marker-end="url(#ang)"/>
+
+      <!-- 6: reply token で返信（論点03） -->
+      <rect x="100" y="502" width="570" height="42" rx="8" fill="#e8eaf6" stroke="#3949ab" stroke-width="1.5"/>
+      <text x="385" y="520" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="13" font-weight="700" fill="#1a1a2e">reply token で返信（30秒・1回限り）</text>
+      <text x="385" y="537" text-anchor="middle" font-family="'Noto Sans JP',sans-serif" font-size="11" fill="#555">いずれのルートでも利用者へメッセージが届く　→ 論点03</text>
+    </svg>
+  </section>
+
+  <!-- ── 論点01 ── -->
+  <div class="point-card">
+    <span class="point-id">論点 01</span>
+    <h2>なぜ Flask が必要か</h2>
+    <div class="point-body">
+      <p>
+        通常の API 呼び出しは「自分が相手に問い合わせる」方向で動く。
+        しかし LINE の Webhook は逆で、<strong>「LINE が自分のサーバーへ送りつけてくる」</strong>。
+        つまり、受け取る側が窓口（エンドポイント）を用意しておかなければならない。
+      </p>
+      <p>
+        Flask はその「窓口」の役割を担う Web フレームワーク。
+        <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">@app.route('/webhook', methods=['POST'])</code> と書くだけで、
+        LINE からの POST リクエストを受け取れるエンドポイントが完成する。
+      </p>
+    </div>
+    <div class="code-block">
+<span class="cm"># LINE が POST で送ってくる URL を定義</span>
+<span class="kw">@app</span>.<span class="fn">route</span>(<span class="st">'/webhook'</span>, methods=[<span class="st">'POST'</span>])
+<span class="kw">def</span> <span class="fn">webhook</span>():
+    signature = request.headers.<span class="fn">get</span>(<span class="st">'X-Line-Signature'</span>, <span class="st">''</span>)
+    body = request.<span class="fn">get_data</span>(<span class="nm">as_text</span>=<span class="nm">True</span>)
+    <span class="cm"># 署名検証とイベント処理を SDK の handler に委譲</span>
+    handler.<span class="fn">handle</span>(body, signature)
+    <span class="kw">return</span> <span class="st">'OK'</span>
+    </div>
+    <div class="interview-box">
+      <span class="interview-label">面談での言い方</span>
+      <div class="interview-q">Q. なぜ Flask を使ったのですか？</div>
+      <div class="interview-a">
+        「LINE の Webhook は、ユーザーがメッセージを送るたびに LINE サーバーが自分のサーバーへ POST リクエストを送ってくる仕組みです。
+        つまり、受け取り側がエンドポイントを用意する必要があります。
+        Flask はその窓口を数行で作れるので採用しました。
+        たとえば <code style="background:#d4edda;padding:1px 5px;border-radius:3px;font-family:'Noto Sans Mono',monospace;font-size:12px;">@app.route('/webhook')</code> と書くだけで受信口が完成します。」
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 論点02 ── -->
+  <div class="point-card warn">
+    <span class="point-id">論点 02</span>
+    <h2>署名検証：なぜ必要で、どう動くか</h2>
+    <div class="point-body">
+      <p>
+        Webhook エンドポイントは URL さえ知っていれば誰でも POST できる。
+        悪意ある第三者が偽のリクエストを送ってきても、それを見分ける仕組みが必要になる。
+      </p>
+      <p>
+        LINE は送信時に <strong>チャネルシークレット（共有鍵）</strong> を使ってリクエストボディを
+        HMAC-SHA256 でハッシュ化し、その値をヘッダー <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">X-Line-Signature</code> に乗せてくる。
+        受信側も同じ鍵で HMAC を計算して照合し、一致すれば「本物のLINEから届いた」と確認できる。
+        この検証を担うのが SDK の <strong>WebhookHandler</strong> で、
+        <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">handler.handle(body, signature)</code> を呼ぶと内部で HMAC 照合が走り、
+        不正なら <strong>InvalidSignatureError</strong> が raise されるので <strong>abort(400)</strong> で即拒否する。
+      </p>
+    </div>
+    <div class="deep-dive">
+      <span class="deep-label">深掘り：鍵が漏れたら？</span>
+      <ul>
+        <li>チャネルシークレットが漏れると、攻撃者が正しい署名を生成できてしまい検証が突破される。</li>
+        <li>漏れる原因の大半は<strong>自分のミス</strong>（コードへの直書き・GitHub への誤 push・スクリーンショット共有）。</li>
+        <li>対処：漏れたら LINE 管理画面でシークレットを<strong>即再発行</strong>。コードには書かず、<strong>環境変数</strong>で管理する。</li>
+        <li>定期変更は個人 Bot では不要。漏えい検知 → 再発行で十分。</li>
+      </ul>
+    </div>
+    <div class="code-block">
+<span class="cm"># SDK の WebhookHandler が内部で HMAC-SHA256 検証を担う</span>
+handler = WebhookHandler(CHANNEL_SECRET)  <span class="cm"># 起動時に一度だけ初期化</span>
+
+<span class="kw">try</span>:
+    handler.<span class="fn">handle</span>(body, signature)  <span class="cm"># 不正なら InvalidSignatureError を raise</span>
+<span class="kw">except</span> InvalidSignatureError:
+    logger.<span class="fn">warning</span>(<span class="st">'Invalid LINE signature — request rejected'</span>)
+    <span class="fn">abort</span>(<span class="nm">400</span>)
+    </div>
+    <div class="interview-box">
+      <span class="interview-label">面談での言い方</span>
+      <div class="interview-q">Q. 署名検証はなぜ必要で、どう実装しましたか？</div>
+      <div class="interview-a">
+        「Webhook の URL は公開されているので、誰でも叩けます。
+        LINE は送信時にチャネルシークレットでリクエストボディを HMAC-SHA256 にかけた値をヘッダーに付けてきます。
+        実装では SDK の WebhookHandler に任せていて、handler.handle() を呼ぶと内部で HMAC 照合が走り、
+        不正なら InvalidSignatureError が上がるので abort(400) で即拒否します。
+        鍵はコードに直書きせず環境変数で管理しています。漏れた場合は管理画面で再発行すれば済みます。」
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 論点03 ── -->
+  <div class="point-card tip">
+    <span class="point-id">論点 03</span>
+    <h2>reply token とエラー処理</h2>
+    <div class="point-body">
+      <p>
+        LINE の返信には <strong>reply token</strong> を使う。これは「メッセージ1件に1枚だけ発行される30秒有効の使い捨て切符」。
+        1回しか使えない上に、時間切れになると無効になる。
+      </p>
+      <p>
+        つまり <strong>やり直しがきかない</strong>。失敗したら沈黙するだけ、という挙動は許されない。
+        だから <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">try/except</code> は「保険」ではなく「義務」になる。
+      </p>
+      <p>
+        もう一つの重要点が <strong>history のロールバック</strong>。
+        会話履歴は <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">deque(maxlen=MAX_HISTORY_TURNS * 2)</code> で管理し、
+        古いターンを自動的に溢れさせる。AI 呼び出し前にユーザー発言を
+        <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">history.append()</code> し、
+        失敗した場合は <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">history.pop()</code> で取り消すことで、
+        壊れた会話履歴が次のターンに引きずられないようにする。
+      </p>
+      <p>
+        例外は <strong>RateLimitError・APITimeoutError・APIError・Exception の4段</strong> で個別に catch し、
+        種類ごとにログレベルを変えることで障害原因を切り分けやすくしている。
+      </p>
+    </div>
+    <div class="code-block">
+<span class="cm"># deque で古いターンを自動溢れさせて管理</span>
+history = _conversation_histories.<span class="fn">setdefault</span>(user_id, deque(<span class="nm">maxlen</span>=MAX_HISTORY_TURNS * <span class="nm">2</span>))
+history.<span class="fn">append</span>({<span class="st">'role'</span>: <span class="st">'user'</span>, <span class="st">'content'</span>: user_text})
+
+<span class="kw">try</span>:
+    response = claude_client.messages.<span class="fn">create</span>(model=..., messages=<span class="fn">list</span>(history))
+    reply = response.content[<span class="nm">0</span>].text
+    history.<span class="fn">append</span>({<span class="st">'role'</span>: <span class="st">'assistant'</span>, <span class="st">'content'</span>: reply})
+<span class="kw">except</span> anthropic.RateLimitError:
+    history.<span class="fn">pop</span>(); <span class="kw">return</span> FALLBACK_MESSAGE
+<span class="kw">except</span> anthropic.APITimeoutError:
+    history.<span class="fn">pop</span>(); <span class="kw">return</span> FALLBACK_MESSAGE
+<span class="kw">except</span> anthropic.APIError:
+    history.<span class="fn">pop</span>(); <span class="kw">return</span> FALLBACK_MESSAGE
+<span class="kw">except</span> Exception:
+    history.<span class="fn">pop</span>(); <span class="kw">return</span> FALLBACK_MESSAGE  <span class="cm"># 想定外も握る</span>
+
+<span class="cm"># reply token で返信（30秒・1回、SDK v3）</span>
+<span class="kw">with</span> ApiClient(line_config) <span class="kw">as</span> api_client:
+    MessagingApi(api_client).<span class="fn">reply_message</span>(
+        ReplyMessageRequest(
+            <span class="nm">reply_token</span>=reply_token,
+            <span class="nm">messages</span>=[TextMessage(<span class="nm">text</span>=reply)],
+        )
+    )
+    </div>
+    <div class="interview-box">
+      <span class="interview-label">面談での言い方</span>
+      <div class="interview-q">Q. エラーハンドリングで工夫した点はありますか？</div>
+      <div class="interview-a">
+        「reply token が30秒・1回限りの使い捨てなので、AI 呼び出しが失敗しても必ずフォールバックの返信を投げるよう try/except を義務として組みました。
+        例外は RateLimitError・APITimeoutError・APIError・Exception の4段で個別に catch していて、
+        種類ごとにログレベルを変えることで障害の原因を切り分けやすくしています。
+        もう一点が履歴の整合性で、AI 呼び出し前にユーザー発言を history に追加するのですが、
+        失敗した場合は history.pop() でその追加を取り消しています。
+        そうしないと、壊れた会話の文脈が次のターンに混ざってしまうからです。」
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 論点04 ── -->
+  <div class="point-card model">
+    <span class="point-id">論点 04</span>
+    <h2>モデル選定：なぜ Haiku か</h2>
+    <div class="point-body">
+      <p>
+        Claude のモデルラインナップには大まかに Haiku（軽量・高速・低コスト）、
+        Sonnet（バランス）、Opus（高精度・重い処理向き）がある。
+      </p>
+      <p>
+        LINE Bot の日常会話は「短いメッセージに即座に返す」用途が中心で、
+        複雑な推論や長大なドキュメント分析は要求されない。
+        Haiku はこの用途に<strong>必要十分</strong>であり、かつ応答速度と費用の面で最も優れている。
+      </p>
+      <p>
+        重い処理（長文要約・コード生成・複雑な分析）が必要になったときだけ Sonnet や Opus に切り替える。
+        現状はモデル名を <code style="background:#f0f2f5;padding:1px 5px;border-radius:4px;font-family:'Noto Sans Mono',monospace;font-size:13px;">messages.create()</code> に直接渡している。
+      </p>
+    </div>
+    <div class="code-block">
+response = claude_client.messages.<span class="fn">create</span>(
+    model=<span class="st">'claude-haiku-4-5-20251001'</span>,
+    max_tokens=<span class="nm">1024</span>,
+    messages=<span class="fn">list</span>(history),
+)
+    </div>
+    <div class="interview-box">
+      <span class="interview-label">面談での言い方</span>
+      <div class="interview-q">Q. なぜ Claude の Haiku を選んだのですか？</div>
+      <div class="interview-a">
+        「LINE Bot の日常会話には『短いメッセージにすばやく返す』ことが求められるので、
+        高精度よりも速度とコスト効率が優先です。
+        Haiku はその用途に必要十分で、応答も速い。
+        軸は『オーバースペックにしない』という判断です。
+        今後の改善としては、モデル名を定数や環境変数で一か所にまとめると、
+        Sonnet や Opus への切り替えが一行で済むのでやりたいと思っています。」
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  LINE Bot 設計ガイド（面談準備用）　／　2026年6月
+</footer>
+
+</body>
+</html>
