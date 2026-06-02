@@ -10,3 +10,7 @@ node_modules/
 
 # 環境変数（秘密情報）
 .env
+
+# 自分用ドキュメント（非公開）
+docs/design_guide.html
+docs/LINE Bot 設計ガイド（面談準備用）.pdf
